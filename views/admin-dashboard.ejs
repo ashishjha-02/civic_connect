@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fafafa;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background: #2c3e50;
+            color: #fff;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ecf0f1;
+        }
+
+        .sidebar a {
+            padding: 14px 20px;
+            text-decoration: none;
+            color: #ecf0f1;
+            display: block;
+            transition: background 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #34495e;
+        }
+
+        .sidebar a.active {
+            background: #1abc9c;
+            color: #fff;
+        }
+
+        /* Main content */
+        .main {
+            margin-left: 220px;
+            padding: 30px;
+            flex-grow: 1;
+        }
+
+        h1,
+        h2 {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            max-width: 600px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            border: none;
+            background: #2c3e50;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #1abc9c;
+        }
+
+        #adminOtpSection {
+            margin-top: 15px;
+        }
+
+        .info p {
+            margin: 4px 0;
+        }
+
+        /* Toast notification styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 15px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.3s, transform 0.3s;
+            max-width: 300px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background-color: #2ecc71;
+        }
+
+        .toast.error {
+            background-color: #e74c3c;
+        }
+
+        .toast.info {
+            background-color: #3498db;
+        }
+
+        .toast button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 15px;
+        }
+
+        .toast button:hover {
+            background: transparent;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>CivicConnect Admin</h2>
+        <a href="/admin-dashboard" class="active">Dashboard</a>
+        <a href="/view-complaints">Complaints</a>
+        <a href="/view-users">Users</a>
+        <a href="/admin-settings">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <h1>Welcome, <%= admin.name %>
+        </h1>
+
+        <div class="card info">
+            <p><strong>Email: <%= admin.email %></strong>
+
+            </p>
+            <p><strong>Role: <%= admin.role %></strong>
+
+            </p>
+        </div>
+
+        <!-- OTP Section -->
+        <div id="adminOtpSection" class="card" style="display: none;">
+            <h2>Verify Admin OTP</h2>
+            <form onsubmit="event.preventDefault(); verifyAdminOTP();">
+                <input type="text" id="adminOtpInput" placeholder="Enter 6-digit OTP" maxlength="6" required>
+                <button type="submit">Verify OTP</button>
+            </form>
+            <p id="adminOtpMessage"></p>
+        </div>
+
+        <!-- Register Admin Form -->
+        <div class="card">
+            <h2>Register New Admin</h2>
+            <form id="adminRegisterForm">
+                <input type="text" name="name" placeholder="Name" required>
+                <input type="email" name="email" placeholder="Email (@civica.gov.in)" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <input type="text" name="phone" placeholder="Phone" required>
+                <input type="date" name="dob" required>
+                <select name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+                <input type="text" name="aadhar" placeholder="Aadhar Number" required>
+                <button type="submit">Register Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let adminId = null;
+
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()">&times;</button>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            // Trigger reflow to enable transition
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.classList.remove('show');
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toastContainer.removeChild(toast);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+        // Clear form function
+        function clearForm(formId) {
+            const form = document.getElementById(formId);
+            if (form) {
+                form.reset();
+            }
+        }
+
+        // Admin Registration
+        document.getElementById('adminRegisterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/admin/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                // ✅ Show OTP in alert (demo only)
+                if (result.otp) {
+                    alert(`Admin Registration OTP (demo only): ${result.otp}`);
+                }
+                if (response.ok) {
+                    adminId = result.adminId;
+                    document.getElementById('adminRegisterForm').parentElement.style.display = 'none';
+                    document.getElementById('adminOtpSection').style.display = 'block';
+                    showToast('Admin OTP sent (check terminal/console).', 'success');
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                showToast('Admin registration failed', 'error');
+            }
+        });
+
+        // Admin OTP Verification
+        async function verifyAdminOTP() {
+            const otp = document.getElementById('adminOtpInput').value;
+            if (otp.length !== 6) {
+                document.getElementById('adminOtpMessage').textContent = 'Please enter 6-digit OTP';
+                return;
+            }
+
+            try {
+                const response = await fetch('/admin/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ adminId, otp })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    showToast('Admin registered successfully!', 'success');
+                    document.getElementById('adminOtpSection').style.display = 'none';
+                    document.getElementById('adminRegisterForm').parentElement.style.display = 'block';
+                    clearForm('adminRegisterForm');
+                } else {
+                    document.getElementById('adminOtpMessage').textContent = result.message;
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                document.getElementById('adminOtpMessage').textContent = 'OTP verification failed';
+                showToast('OTP verification failed', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

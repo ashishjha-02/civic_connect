@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Complaints Management</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+        }
+        .container {
+            margin-left: 220px;
+            padding: 20px;
+            margin-right: 0;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background: #eee;
+        }
+        .actions button,
+        .actions a {
+            margin: 2px;
+            padding: 6px 10px;
+            font-size: 13px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #fff;
+        }
+        .edit {
+            background: #6c757d;
+        }
+        .view-arrow {
+            background: #007bff;
+            padding: 6px 12px;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        #searchBox {
+            padding: 8px;
+            width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        select.filter {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            min-width: 180px;
+        }
+        .sidebar {
+            width: 220px;
+            background: #2c3e50;
+            color: #fff;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ecf0f1;
+        }
+        .sidebar a {
+            padding: 14px 20px;
+            text-decoration: none;
+            color: #ecf0f1;
+            display: block;
+            transition: background 0.2s;
+        }
+        .sidebar a:hover {
+            background: #34495e;
+        }
+        .sidebar a.active {
+            background: #1abc9c;
+            color: #fff;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .toast {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.3s forwards, fadeOut 0.5s forwards 2.5s;
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        .toast.success {
+            background-color: #28a745;
+        }
+        .toast.error {
+            background-color: #dc3545;
+        }
+        .toast.warning {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .toast.info {
+            background-color: #17a2b8;
+        }
+        .toast-content {
+            flex-grow: 1;
+        }
+        .toast-close {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 18px;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        @keyframes slideIn {
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+        .complaint-sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 400px;
+            max-width: 80%;
+            height: 100vh;
+            background: #fefefe;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1001;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .complaint-sidebar.open {
+            transform: translateX(0);
+        }
+        .complaint-sidebar .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 10px;
+        }
+        .complaint-sidebar .close:hover {
+            color: black;
+        }
+        .complaint-details {
+            margin-top: 40px;
+        }
+        .complaint-details p {
+            margin: 8px 0;
+        }
+        .complaint-details .no-media,
+        .complaint-details .error-media,
+        .complaint-details .loading-media {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+        }
+        .complaint-details .error-media {
+            color: #dc3545;
+        }
+        .complaint-details img,
+        .complaint-details video,
+        .complaint-details audio {
+            transition: opacity 0.3s ease;
+        }
+        .media-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .media-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .media-item:hover {
+            transform: scale(1.05);
+        }
+        .media-item img,
+        .media-item video {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+        .media-item audio {
+            width: 100%;
+            margin-top: 5px;
+        }
+        .media-section {
+            margin-top: 20px;
+        }
+        .media-section h4 {
+            margin: 0 0 10px 0;
+            color: #1abc9c;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .reset-filters {
+            padding: 8px 12px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .reset-filters:hover {
+            background: #5a6268;
+        }
+        .status-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .status-modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            position: relative;
+        }
+        .fullscreen-modal {
+            display: none;
+            position: fixed;
+            z-index: 1002;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .fullscreen-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fullscreen-content img,
+        .fullscreen-content video {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        .fullscreen-close {
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            color: #fff;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .fullscreen-close:hover {
+            color: #ccc;
+        }
+        .map-container {
+            width: 100%;
+            height: 300px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-top: 5px;
+        }
+        .map-link {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+        .map-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>CivicConnect Admin</h2>
+        <a href="/admin-dashboard">Dashboard</a>
+        <a href="/view-complaints" class="active">Complaints</a>
+        <a href="/view-users">Users</a>
+        <a href="/admin-settings">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+    <div class="container">
+        <h1>Manage Complaints</h1>
+        <div class="filter-container">
+            <input type="text" id="searchBox" placeholder="Search by title, description, category..."
+                onkeyup="filterComplaints()">
+            <select id="statusFilter" class="filter" onchange="filterComplaints()">
+                <option value="all">All Statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+            </select>
+            <select id="categoryFilter" class="filter" onchange="filterComplaints()">
+                <option value="all">All Categories</option>
+                <option value="Pothole">🛣️ Pothole</option>
+                <option value="Road Damage">🚧 Road Damage</option>
+                <option value="Bridge Damage">🌉 Bridge Damage</option>
+                <option value="Water Leakage">💧 Water Leakage</option>
+                <option value="Pipeline Burst">🚰 Pipeline Burst</option>
+                <option value="Contaminated Water">⚠️ Contaminated Water</option>
+                <option value="Streetlight">💡 Streetlight</option>
+                <option value="Traffic Signal">🚦 Traffic Signal</option>
+                <option value="Power Outage">🔌 Power Outage</option>
+                <option value="Garbage">🗑️ Garbage</option>
+                <option value="Sewage">🚽 Sewage</option>
+                <option value="Overflowing Trash Bin">♻️ Overflowing Trash Bin</option>
+                <option value="Air Pollution">🌫️ Air Pollution</option>
+                <option value="Water Pollution">💦 Water Pollution</option>
+                <option value="Noise Pollution">🔊 Noise Pollution</option>
+                <option value="Deforestation">🌳 Deforestation</option>
+                <option value="Wildlife Disturbance">🦉 Wildlife Disturbance</option>
+                <option value="Illegal Dumping">🚮 Illegal Dumping</option>
+                <option value="Other">🔧 Other</option>
+            </select>
+            <button class="reset-filters" onclick="resetFilters()">Reset Filters</button>
+        </div>
+        <table id="complaintsTable">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>User</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Reference Id</th>
+                    <th>Date</th>
+                    <th>Media Uploaded</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (complaints.length> 0) { %>
+                    <% complaints.forEach(complaint=> { %>
+                        <tr data-category="<%= complaint.issueCategory %>" data-status="<%= complaint.status %>">
+                            <td>
+                                <%= complaint.issueTitle %>
+                            </td>
+                            <td>
+                                <%= complaint.issueCategory %>
+                            </td>
+                            <td>
+                                <%= complaint.reporterName %>
+                            </td>
+                            <td>
+                                <%= complaint.location %>
+                            </td>
+                            <td>
+                                <span class="<%= complaint.status.replace(' ', '-') %>">
+                                    <%= complaint.status %>
+                                </span>
+                            </td>
+                            <td>
+                                <%= complaint.referenceId %>
+                            </td>
+                            <td>
+                                <%= new Date(complaint.submittedAt).toLocaleDateString() %>
+                            </td>
+                            <td>
+                                <%= (complaint.imageUrl && complaint.imageUrl.length> 0) ||
+                                    (complaint.videoUrl && complaint.videoUrl.length > 0) ||
+                                    (complaint.audioUrl && complaint.audioUrl.length > 0) ? "Yes" : "No" %>
+                            </td>
+                            <td class="actions">
+                                <button class="view-arrow" onclick="viewComplaint('<%= complaint._id %>')">&gt;</button>
+                                <button class="edit" onclick="editComplaint('<%= complaint._id %>')">Edit
+                                    Status</button>
+                            </td>
+                        </tr>
+                        <% }) %>
+                            <% } else { %>
+                                <tr id="noComplaintsRow">
+                                    <td colspan="8">No complaints found</td>
+                                </tr>
+                                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <div id="complaintSidebar" class="complaint-sidebar">
+        <span class="close">&times;</span>
+        <h2 id="sidebarTitle">Complaint Details</h2>
+        <div class="complaint-details" id="complaintDetails"></div>
+    </div>
+    <div id="statusModal" class="status-modal">
+        <div class="status-modal-content">
+            <span class="close">&times;</span>
+            <h2>Update Complaint Status</h2>
+            <div>
+                <p><strong>Complaint Number:</strong> <span id="complaintNumber"></span></p>
+                <p><strong>Current Status:</strong> <span id="currentStatus"></span></p>
+                <label for="statusSelect"><strong>New Status:</strong></label>
+                <select id="statusSelect" class="filter">
+                    <option value="Submitted">Submitted</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="Closed">Closed</option>
+                </select>
+                <div style="margin-top: 15px;">
+                    <button onclick="updateComplaintStatus()"
+                        style="padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        Update Status
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="fullscreenModal" class="fullscreen-modal">
+        <div class="fullscreen-content" id="fullscreenContent"></div>
+        <span class="fullscreen-close">&times;</span>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let currentComplaintId = null;
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">${message}</div>
+                <button class="toast-close">&times;</button>
+            `;
+            toastContainer.appendChild(toast);
+            const closeButton = toast.querySelector('.toast-close');
+            closeButton.addEventListener('click', () => {
+                toast.style.animation = 'fadeOut 0.5s forwards';
+                setTimeout(() => toast.remove(), 500);
+            });
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.style.animation = 'fadeOut 0.5s forwards';
+                    setTimeout(() => toast.remove(), 500);
+                }
+            }, 3000);
+        }
+        function resetFilters() {
+            document.getElementById('searchBox').value = '';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('categoryFilter').value = 'all';
+            filterComplaints();
+        }
+        const complaintSidebar = document.getElementById('complaintSidebar');
+        const statusModal = document.getElementById('statusModal');
+        const closeButtons = document.querySelectorAll('.close');
+        closeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                complaintSidebar.classList.remove('open');
+                statusModal.style.display = 'none';
+            });
+        });
+        window.addEventListener('click', (event) => {
+            if (event.target === statusModal) {
+                statusModal.style.display = 'none';
+            }
+        });
+        function filterComplaints() {
+            let searchInput = document.getElementById("searchBox").value.toLowerCase();
+            let statusFilter = document.getElementById("statusFilter").value;
+            let categoryFilter = document.getElementById("categoryFilter").value;
+            let rows = document.querySelectorAll("#complaintsTable tbody tr");
+            let found = false;
+            rows.forEach(row => {
+                if (row.id === "noComplaintsRow") return;
+                let text = row.textContent.toLowerCase();
+                let status = row.getAttribute('data-status');
+                let category = row.getAttribute('data-category');
+                let matchesSearch = searchInput === '' || text.includes(searchInput);
+                let matchesStatus = statusFilter === 'all' || status === statusFilter;
+                let matchesCategory = categoryFilter === 'all' || category === categoryFilter;
+                if (matchesSearch && matchesStatus && matchesCategory) {
+                    row.style.display = "";
+                    found = true;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+            let noRow = document.getElementById("noComplaintsRow");
+            if (noRow) {
+                noRow.style.display = found ? "none" : "";
+            }
+        }
+        function showFullscreenMedia(src, type) {
+            const fullscreenModal = document.getElementById('fullscreenModal');
+            const fullscreenContent = document.getElementById('fullscreenContent');
+            fullscreenContent.innerHTML = type === 'image'
+                ? `<img src="${src}" alt="Full-screen media">`
+                : `<video controls><source src="${src}" type="video/mp4"></video>`;
+            fullscreenModal.style.display = 'flex';
+            const closeButton = document.querySelector('.fullscreen-close');
+            closeButton.addEventListener('click', () => {
+                fullscreenModal.style.display = 'none';
+            });
+            fullscreenModal.addEventListener('click', (event) => {
+                if (event.target === fullscreenModal) {
+                    fullscreenModal.style.display = 'none';
+                }
+            });
+        }
+        async function viewComplaint(complaintId) {
+            try {
+                const res = await fetch(`/admin/complaints/${complaintId}`);
+                const complaint = await res.json();
+                if (!res.ok) {
+                    showToast('Error loading complaint details', 'error');
+                    return;
+                }
+                document.getElementById('sidebarTitle').textContent = complaint.issueTitle || complaint.title || 'N/A';
+                const lat = complaint.latitude || 20.5937;
+                const lon = complaint.longitude || 78.9629;
+                // Helper function to generate media HTML
+                const generateMediaHtml = (urls, type) => {
+                    if (!urls || urls.length === 0) return '';
+                    return `
+                        <div class="media-section">
+                            <h4>${type.charAt(0).toUpperCase() + type.slice(1)}</h4>
+                            <div class="media-container">
+                                ${urls.map(filename => {
+                                    const cleanUrl = filename.replace(/^\/uploads\//, '');
+                                    if (type === 'image') {
+                                        return `
+                                            <div class="media-item">
+                                                <p class="loading-media" style="display:block;">Loading image...</p>
+                                                <img src="/uploads/${encodeURIComponent(cleanUrl)}" alt="Complaint Image"
+                                                    style="opacity:0;"
+                                                    onload="this.previousElementSibling.style.display='none'; this.style.opacity='1';"
+                                                    onerror="this.src='https://source.unsplash.com/800x600/?disaster,natural'; this.previousElementSibling.style.display='none'; this.style.opacity='1';"
+                                                    onclick="showFullscreenMedia(this.src, 'image')"
+                                                >
+                                            </div>
+                                        `;
+                                    } else if (type === 'video') {
+                                        return `
+                                            <div class="media-item">
+                                                <p class="loading-media" style="display:block;">Loading video...</p>
+                                                <video controls style="opacity:0;"
+                                                    onloadeddata="this.previousElementSibling.style.display='none'; this.style.opacity='1';"
+                                                    onerror="this.previousElementSibling.style.display='none'; this.nextElementSibling.style.display='block';"
+                                                    onclick="showFullscreenMedia(this.querySelector('source').src, 'video')"
+                                                >
+                                                    <source src="/uploads/${encodeURIComponent(cleanUrl)}" type="video/mp4">
+                                                    <p class="error-media" style="display:none;">Error loading video.</p>
+                                                </video>
+                                            </div>
+                                        `;
+                                    } else if (type === 'audio') {
+                                        return `
+                                            <div class="media-item">
+                                                <p class="loading-media" style="display:block;">Loading audio...</p>
+                                                <audio controls style="opacity:0;"
+                                                    onloadeddata="this.previousElementSibling.style.display='none'; this.style.opacity='1';"
+                                                    onerror="this.previousElementSibling.style.display='none'; this.nextElementSibling.style.display='block';"
+                                                >
+                                                    <source src="/uploads/${encodeURIComponent(cleanUrl)}" type="audio/mp3">
+                                                    <p class="error-media" style="display:none;">Error loading audio.</p>
+                                                </audio>
+                                            </div>
+                                        `;
+                                    }
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                };
+                const mediaHtml = generateMediaHtml(complaint.imageUrl, 'image') +
+                                generateMediaHtml(complaint.videoUrl, 'video') +
+                                generateMediaHtml(complaint.audioUrl, 'audio') ||
+                                `<div class="no-media">No media provided.</div>
+                                <div class="media-item">
+                                    <img src="https://source.unsplash.com/800x600/?disaster,natural"
+                                        alt="Placeholder Image"
+                                        style="margin-top:5px; width:100%; max-height:400px; object-fit:cover; border-radius:8px; border:1px solid #ddd;">
+                                </div>`;
+                const detailsHtml = `
+                    <div style="display:flex; flex-direction:column; gap:15px; font-family:Arial, sans-serif; color:#333;">
+                        <div style="border-bottom:1px solid #ddd; padding-bottom:10px;">
+                            <h3 style="margin:0; color:#1abc9c;">${complaint.issueTitle || complaint.title || 'N/A'}</h3>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                            <div style="flex:1 1 200px; display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:bold; color:#555;">Category:</span>
+                                <span style="background:#f0f0f0; padding:4px 8px; border-radius:6px;">${complaint.issueCategory || complaint.category || 'N/A'}</span>
+                            </div>
+                            <div style="flex:1 1 200px; display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:bold; color:#555;">User:</span>
+                                <span>${complaint.user?.fullName || complaint.reporterName || 'Unknown User'}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                            <div style="flex:1 1 200px; display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:bold; color:#555;">Location:</span>
+                                <span>${complaint.location || 'N/A'}</span>
+                            </div>
+                            <div style="flex:1 1 200px; display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:bold; color:#555;">Status:</span>
+                                <span style="background:${complaint.status==='Submitted'?'#ffc107':complaint.status==='In Progress'?'#17a2b8':complaint.status==='Resolved'?'#28a745':complaint.status==='Closed'?'#6c757d':'#ccc'}; color:white; padding:4px 10px; border-radius:6px; font-weight:bold;">
+                                    ${complaint.status || 'N/A'}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-weight:bold; color:#555;">Submitted On:</span>
+                            <span>${complaint.submittedAt ? new Date(complaint.submittedAt).toLocaleDateString() : 'N/A'}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-weight:bold; color:#555;">Complaint Number:</span>
+                            <span>${complaint.complaintNumber || 'N/A'}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-weight:bold; color:#555;">Department:</span>
+                            <span>${complaint.department || 'N/A'}</span>
+                        </div>
+                        <div style="margin-top:10px;">
+                            <span style="font-weight:bold; color:#555;">Description:</span>
+                            <p style="background:#f9f9f9; padding:10px; border-radius:6px; border:1px solid #eee; margin-top:5px; white-space:pre-wrap; max-height:150px; overflow-y:auto;">
+                                ${complaint.description || 'No description provided.'}
+                            </p>
+                        </div>
+                        <div style="margin-top:10px;">
+                            <span style="font-weight:bold; color:#555;">Media:</span>
+                            ${mediaHtml}
+                        </div>
+                        <div style="margin-top:10px; margin-bottom:25px;">
+                            <span style="font-weight:bold; color:#555;">Location Map:</span>
+                            <div id="map-${complaint._id}" class="map-container"></div>
+                            <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}" target="_blank" class="map-link">View in OpenStreetMap</a>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('complaintDetails').innerHTML = detailsHtml;
+                complaintSidebar.classList.add('open');
+                // Initialize Leaflet map
+                const map = L.map(`map-${complaint._id}`).setView([lat, lon], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(map);
+                L.marker([lat, lon]).addTo(map)
+                    .bindPopup('Complaint Location')
+                    .openPopup();
+            } catch (err) {
+                console.error('Error fetching complaint:', err);
+                showToast('Error loading complaint details', 'error');
+            }
+        }
+        async function editComplaint(complaintId) {
+            try {
+                const res = await fetch(`/admin/complaints/${complaintId}`);
+                const complaint = await res.json();
+                if (res.ok) {
+                    currentComplaintId = complaintId;
+                    document.getElementById('complaintNumber').textContent = complaint.complaintNumber || 'N/A';
+                    document.getElementById('currentStatus').textContent = complaint.status || 'N/A';
+                    document.getElementById('statusSelect').value = complaint.status || 'Submitted';
+                    statusModal.style.display = 'block';
+                } else {
+                    showToast('Error loading complaint', 'error');
+                }
+            } catch (err) {
+                console.error('Error fetching complaint:', err);
+                showToast('Error loading complaint', 'error');
+            }
+        }
+        async function updateComplaintStatus() {
+            if (!currentComplaintId) return;
+            const newStatus = document.getElementById('statusSelect').value;
+            try {
+                const res = await fetch(`/admin/complaints/${currentComplaintId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || 'Status updated successfully', 'success');
+                    statusModal.style.display = 'none';
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast(data.message || 'Error updating status', 'error');
+                }
+            } catch (err) {
+                console.error('Error updating status:', err);
+                showToast('Error updating status', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

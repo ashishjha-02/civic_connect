@@ -1,0 +1,56 @@
+<style>
+    /* Navigation Links */
+    .nav-links {
+        list-style: none;
+        margin: 20px 0 30px;
+        flex-grow: 1;
+    }
+
+    .nav-links li {
+        margin-bottom: 10px;
+    }
+
+    .nav-links a {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        text-decoration: none;
+        color: #555;
+        border-radius: 8px;
+        transition: var(--transition);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+        background: linear-gradient(90deg, rgba(255, 153, 51, 0.1) 33%, rgba(255, 255, 255, 0.1) 33% 66%, rgba(19, 136, 8, 0.1) 66%);
+        color: #000;
+        font-weight: 500;
+    }
+
+    .nav-links a i {
+        margin-right: 10px;
+        font-size: 18px;
+        width: 24px;
+        text-align: center;
+    }
+</style>
+<ul class="nav-links">
+    <li><a href="/user-dashboard" class="<%= activePage === 'user-dashboard' ? 'active' : '' %>">
+            <i class="fas fa-home"></i> Dashboard
+        </a></li>
+    <li><a href="/my-issue" class="<%= activePage === 'my-issue' ? 'active' : '' %>">
+            <i class="fas fa-exclamation-circle"></i> My Issues
+        </a></li>
+    <li><a href="/user-report-issue" class="<%= activePage === 'user-report-issue' ? 'active' : '' %>">
+            <i class="fas fa-map-marker-alt"></i> Report Issue
+        </a></li>
+    <li><a href="/user-stats" class="<%= activePage === 'user-stats' ? 'active' : '' %>">
+            <i class="fas fa-chart-bar"></i> Statistics
+        </a></li>
+    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+    <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+</ul>
+
+<a href="/logout" class="logout-btn">
+    <i class="fas fa-sign-out-alt"></i> Logout
+</a>

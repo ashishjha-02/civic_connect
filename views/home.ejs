@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicConnect - Civic Issue Reporting for India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <%-  include('partials/favicon.ejs') -%>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --theme-primary: #FF9933;
+            /* Indian saffron */
+            --theme-primary-logo: #FF6B35;
+            --theme-primary-dark: #138808;
+            /* Indian green */
+            --theme-primary-light: #FF9933;
+            /* Light saffron */
+            --theme-accent: #000000;
+            /* Navy blue */
+            --theme-success: #138808;
+            /* Indian green */
+            --theme-background: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--theme-background);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(255, 107, 53, 0.2);
+            position: relative;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FF9933 33%, #FFFFFF 33% 66%, #138808 66%);
+            border-radius: 18px 18px 0 0;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 4px 20px 0 rgba(255, 153, 51, 0.2);
+            border-bottom: 3px solid var(--theme-primary);
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FF9933 33%, #FFFFFF 33% 66%, #138808 66%);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 153, 51, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px 0 rgba(255, 153, 51, 0.3);
+            border-color: var(--theme-primary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-primary-logo) 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 153, 51, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 153, 51, 0.5);
+        }
+
+        .category-tag {
+            background: linear-gradient(135deg, rgba(255, 153, 51, 0.2), rgba(19, 136, 8, 0.2));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 153, 51, 0.4);
+            font-weight: 500;
+        }
+
+        .search-glass {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            box-shadow: 0 4px 15px rgba(255, 153, 51, 0.1);
+        }
+
+        .tab-glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .tab-glass.active {
+            background: var(--theme-primary);
+            color: white;
+            font-weight: 600;
+            border-color: var(--theme-primary-dark);
+        }
+
+        .issue-card {
+            transition: all 0.4s ease;
+            border-left: 5px solid transparent;
+        }
+
+        .issue-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px 0 rgba(255, 153, 51, 0.25);
+            border-left-color: var(--theme-primary);
+        }
+
+        .pagination-glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+        }
+
+        .language-selector {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+        }
+
+        /* Rolling counter animation */
+        /* Slot-machine style counter */
+        .digit-container {
+            display: inline-block;
+            overflow: hidden;
+            height: 2.6rem;
+            line-height: 2.6rem;
+            width: 1.2ch;
+            position: relative;
+        }
+
+        .digit-stack {
+            display: flex;
+            flex-direction: column;
+            transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform;
+        }
+
+        .digit-stack span {
+            height: 2.6rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .digit {
+            display: block;
+            transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1), opacity 1s ease-in-out;
+        }
+
+        .digit.old {
+            transform: translateY(0);
+        }
+
+        .digit.roll-up {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+
+        .digit.new {
+            transform: translateY(100%);
+            opacity: 0;
+        }
+
+        .digit.new.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .indian-accent {
+            background: linear-gradient(90deg, #FF9933, #FFFFFF, #138808);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Review Section Styles */
+        .review-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(255, 107, 53, 0.2);
+            transition: all 0.3s ease;
+            flex: 0 0 calc(33.333% - 20px);
+            margin: 0 10px;
+            padding: 25px;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(255, 153, 51, 0.3);
+        }
+
+        .review-container {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .review-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .review-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .review-nav:hover {
+            background: var(--theme-primary);
+            color: white;
+        }
+
+        .stars {
+            color: #FF9933;
+        }
+
+        .review-indicators {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .review-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 153, 51, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .review-indicator.active {
+            background: var(--theme-primary);
+            transform: scale(1.3);
+        }
+
+        /* Mobile Menu Styles */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 100;
+            padding: 80px 30px 30px;
+            transition: right 0.3s ease;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-menu.open {
+            right: 0;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-content {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                margin-top: 30px;
+            }
+
+            .stats-card {
+                padding: 15px;
+            }
+
+            .stats-card .text-3xl {
+                font-size: 1.5rem;
+            }
+
+            .issue-card .flex {
+                flex-direction: column;
+            }
+
+            .issue-card .flex>div:last-child {
+                margin-top: 15px;
+                align-self: flex-start;
+            }
+
+            .review-card {
+                flex: 0 0 calc(100% - 20px);
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .search-sort-container {
+                flex-direction: column;
+            }
+
+            .tabs-container {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 15px;
+            }
+
+            .review-nav {
+                width: 35px;
+                height: 35px;
+                font-size: 0.8rem;
+            }
+
+            .review-nav.absolute.left-0 {
+                left: -15px !important;
+            }
+
+            .review-nav.absolute.right-0 {
+                right: -15px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .hero-buttons button {
+                width: 100%;
+            }
+
+            .issue-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .issue-actions button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .pagination-glass {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .pagination-glass button {
+                flex: 1;
+                min-width: 50px;
+                text-align: center;
+            }
+        }
+
+        /* Mobile Menu Styles */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 100;
+            padding: 80px 30px 30px;
+            transition: right 0.3s ease;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-menu.open {
+            right: 0;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9933, #ffffff, #138808);
+            background-size: 300% 300%;
+            animation: gradientShift 10s ease infinite;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 2;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .bot-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ff6b35, #138808);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .bot-text {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 18px 18px 18px 5px;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 3px solid #ff6b35;
+        }
+
+        .user-message {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .user-text {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 18px 18px 5px 18px;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
+        }
+
+        .input-field {
+            flex: 1;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            padding: 10px 15px;
+            outline: none;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: #ff6b35;
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b35, #138808);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 400px) {
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 18px 18px 18px 5px;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 3px solid #ff6b35;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #ff6b35;
+            border-radius: 50%;
+            animation: typing 1.5s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                opacity: 0.3;
+            }
+
+            30% {
+                opacity: 1;
+            }
+        }
+
+
+        /* Style the dropdown */
+        .goog-te-combo {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 2px solid rgba(19, 136, 8, 0.3) !important;
+            border-radius: 20px !important;
+            padding: 8px 15px !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            color: #333 !important;
+            outline: none !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+            position: relative !important;
+            z-index: 1 !important;
+            min-width: 130px !important;
+        }
+
+        .goog-te-combo:hover {
+            border-color: #ff6b35 !important;
+            background: white !important;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2) !important;
+            transform: scale(1.02) !important;
+        }
+
+        .goog-te-combo:focus {
+            border-color: #138808 !important;
+            box-shadow: 0 0 0 3px rgba(19, 136, 8, 0.2) !important;
+        }
+
+        /* Hide Google branding */
+        .goog-te-gadget {
+            font-size: 0 !important;
+            color: transparent !important;
+        }
+
+        .goog-te-gadget>span {
+            display: none !important;
+        }
+
+        .goog-te-gadget>span:first-child {
+            display: none !important;
+        }
+
+        /* Hide the banner that appears on top */
+        .goog-te-banner-frame {
+            display: none !important;
+        }
+
+        /* Ensure body doesn't get pushed down */
+        body {
+            top: 0 !important;
+        }
+
+        /* Style the translate menu popup */
+        .goog-te-menu-frame {
+            border-radius: 12px !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+            border: 2px solid #ff6b35 !important;
+            overflow: hidden !important;
+        }
+
+        /* Optional: Compact version */
+        .translate-compact {
+            background: rgba(255, 255, 255, 0.9) !important;
+            padding: 8px 12px !important;
+            border-radius: 20px !important;
+            border: 2px solid #ff6b35 !important;
+            box-shadow: 0 3px 12px rgba(255, 107, 53, 0.2) !important;
+        }
+
+        .translate-compact::after {
+            content: '🌐' !important;
+            font-size: 14px !important;
+            margin-right: 6px !important;
+            color: #ff6b35 !important;
+        }
+
+        .translate-compact .goog-te-combo {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 4px 8px !important;
+            color: #333 !important;
+            font-weight: 500 !important;
+            min-width: 100px !important;
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .goog-te-combo {
+                min-width: 100px !important;
+                font-size: 12px !important;
+                padding: 6px 10px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased text-gray-800">
+    <!-- Navigation Bar -->
+    <nav class="glass-nav py-4 px-6 md:px-12 fixed w-full top-0 z-50">
+        <div class="flex justify-between items-center">
+            <!-- Logo -->
+             <%- include('partials/logo.ejs') -%>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-8">
+                <a href="/" class="font-medium hover:underline" style="color: var(--theme-primary-logo)">Home</a>
+                <a href="/report-issue" class="text-gray-700 font-medium hover:text-orange-500 transition-colors">Report
+                    Issue</a>
+                <a href="/community-impact" class="text-gray-700 font-medium hover:text-orange-500 transition-colors">Community
+                    Impact</a>
+                <a href="/contactus" class="text-gray-700 font-medium hover:text-orange-500 transition-colors">Contact Us</a>
+            </div>
+            <!-- Desktop Auth Buttons -->
+            <div class="hidden md:flex items-center space-x-4">
+                <a href="/login"
+                    class="btn-primary px-4 py-2 rounded-lg font-medium transition-all text-center inline-block">
+                    Log In
+                </a>
+                <a href="/register"
+                    class="bg-white hover:bg-gray-100 px-4 py-2 rounded-lg font-medium transition-all text-center inline-block"
+                    style="color: var(--theme-accent); border: 2px solid var(--theme-accent);">
+                    Sign Up
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden" style="color: var(--theme-primary)" id="mobile-menu-button">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+    </nav>
+    <%- include('partials/translate.ejs') -%>
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <div class="flex flex-col space-y-6">
+            <a href="/" class="font-medium text-lg" style="color: var(--theme-primary-logo)">Home</a>
+            <a href="/report-issue" class="text-gray-700 font-medium text-lg">Report Issue</a>
+            <a href="/community-impact" class="text-gray-700 font-medium text-lg">Community Impact</a>
+            <a href="/contactus" class="text-gray-700 font-medium text-lg">Contact Us</a>
+
+            <div class="pt-6 border-t border-gray-200 mt-6">
+                <a href="/login"
+                    class="btn-primary w-full px-4 py-3 rounded-lg font-medium transition-all mb-4 text-center inline-block">
+                    Log In
+                </a>
+                <a href="/register"
+                    class="bg-white hover:bg-gray-100 w-full px-4 py-3 rounded-lg font-medium transition-all text-center inline-block"
+                    style="color: var(--theme-accent); border: 2px solid var(--theme-accent);">
+                    Sign Up
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-6 md:px-12">
+        <div class="glass-card p-6 md:p-12 max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between pt-4 hero-content">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-3xl md:text-5xl font-bold mb-6" style="color: var(--theme-primary)">
+                        Make Your Community Better
+                    </h1>
+                    <h2 class="text-xl md:text-2xl font-semibold mb-6" style="color: var(--theme-primary-dark)">
+                        Empowering Indian Citizens
+                    </h2>
+                    <p class="text-base md:text-lg mb-8" style="color: var(--theme-accent)">
+                        Report civic issues, track their progress, and work together to improve your neighborhood.
+                        Connect with local authorities and build a stronger India. Your voice matters in our democracy.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 hero-buttons">
+                        <a href="/report-issue" class="w-full sm:w-auto">
+                            <button class="btn-primary w-full px-6 py-3 rounded-lg font-semibold text-lg">
+                                Report an Issue <i class="fas fa-plus-circle ml-2"></i>
+                            </button>
+                        </a>
+                        <a href="/explore-issue"> <button
+                                class="btn-glass w-full sm:w-auto px-6 py-3 rounded-lg font-semibold text-lg"
+                                style="color: var(--theme-accent)">
+                                Explore Issues <i class="fas fa-arrow-right ml-2"></i>
+                            </button></a>
+                    </div>
+                </div>
+
+                <div class="md:w-2/5 grid grid-cols-2 gap-4 md:gap-6 stats-grid" id="stats">
+                    <div class="stats-card p-4 md:p-6 text-center">
+                        <i class="fas fa-users text-2xl md:text-3xl mb-2 text-blue-800"></i>
+                        <div class="counter text-2xl md:text-3xl text-blue-800 font-bold" data-target="18547">
+                        </div>
+                        <div class="mt-2 text-xs md:text-sm text-blue-800 font-medium">Active Citizens</div>
+                    </div>
+                    <div class="stats-card p-4 md:p-6 text-center">
+                        <i class="fas fa-exclamation-triangle text-2xl md:text-3xl mb-2"
+                            style="color: var(--theme-primary)"></i>
+                        <div class="counter text-2xl md:text-3xl font-bold" style="color: var(--theme-primary)"
+                            data-target="5234">
+                        </div>
+                        <div class="mt-2 text-xs md:text-sm font-medium" style="color: var(--theme-primary)">Issues
+                            Reported</div>
+                    </div>
+                    <div class="stats-card p-4 md:p-6 text-center">
+                        <i class="fas fa-check-circle text-2xl md:text-3xl mb-2"
+                            style="color: var(--theme-success)"></i>
+                        <div class="counter text-2xl md:text-3xl font-bold" style="color: var(--theme-success)"
+                            data-target="3892">
+                        </div>
+                        <div class="mt-2 text-xs md:text-sm font-medium" style="color: var(--theme-success)">Issues
+                            Resolved</div>
+                    </div>
+                    <div class="stats-card p-4 md:p-6 text-center">
+                        <i class="fa-solid fa-map-location-dot text-xl md:text-2xl mb-2"></i>
+                        <div class="mt-2 text-base md:text-lg overflow-hidden font-semibold">Pan India Coverage</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Browse Issues Section -->
+    <section class="py-12 px-6 md:px-12">
+        <div class="max-w-6xl mx-auto">
+            <div class="glass-card p-6 md:p-8">
+                <div class="pt-4">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-6" style="color: var(--theme-primary)">Community Issues
+                    </h2>
+                    <p class="mb-8 text-base md:text-normal" style="color: var(--theme-accent)">Browse and support civic
+                        issues reported by your
+                        fellow citizens across India</p>
+
+                    <div class="space-y-6">
+                        <!-- Issue 1 - Road Infrastructure -->
+                        <div class="issue-card glass-card p-4 md:p-6">
+                            <div class="flex flex-col md:flex-row justify-between items-start pt-4">
+                                <div class="w-full">
+                                    <h3 class="text-lg md:text-xl font-bold mb-2"
+                                        style="color: var(--theme-primary-dark)">Large
+                                        pothole on GT Road causing traffic jam</h3>
+                                    <p class="mb-4 text-sm md:text-base" style="color: var(--theme-accent)">
+                                        Deep pothole near Rajouri Garden Metro Station causing severe traffic
+                                        congestion.
+                                        Multiple vehicle damages reported. Urgent PWD attention required.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2 mb-4">
+                                        <div class="category-tag text-xs md:text-sm"
+                                            style="color: var(--theme-primary-dark)">
+                                            Infrastructure</div>
+                                        <div class="text-xs md:text-sm flex items-center"
+                                            style="color: var(--theme-accent)">
+                                            <i class="fas fa-map-marker-alt mr-1"></i> GT Road, Rajouri Garden, Delhi
+                                        </div>
+                                        <div class="mr-5 text-xs md:text-sm flex items-center"
+                                            style="color: var(--theme-accent)">
+                                            <i class="far fa-clock mr-4"></i> 2 days ago
+                                        </div>
+                                        <div class="category-tag text-xs text-black md:text-sm bg-red-400">
+                                            Critical</div>
+                                    </div>
+                                    <div class="text-xs md:text-sm flex items-center"
+                                        style="color: var(--theme-accent)">
+                                        <i class="fas fa-user mr-1"></i> Reported by: Rajesh Kumar
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Issue 2 - Water Sewage -->
+                        <div class="issue-card glass-card p-4 md:p-6">
+                            <div class="flex flex-col md:flex-row justify-between items-start pt-4">
+                                <div class="w-full">
+                                    <h3 class="text-lg md:text-xl font-bold mb-2"
+                                        style="color: var(--theme-primary-dark)">Large Amount of Water Leaking</h3>
+                                    <p class="mb-4 text-sm md:text-base" style="color: var(--theme-accent)">
+                                        Water Sewage Problem near Dilshad Garden Metro Station may cause severe health
+                                        issues. Urgent Jal Board attention required.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2 mb-4">
+                                        <div class="category-tag text-xs md:text-sm"
+                                            style="color: var(--theme-primary-dark)">
+                                            Water Sewage</div>
+                                        <div class="text-xs md:text-sm flex items-center"
+                                            style="color: var(--theme-accent)">
+                                            <i class="fas fa-map-marker-alt mr-1"></i> Metro Station, Dilshad Garden,
+                                            Delhi
+                                        </div>
+                                        <div class="mr-5 text-xs md:text-sm flex items-center"
+                                            style="color: var(--theme-accent)">
+                                            <i class="far fa-clock mr-4"></i> 1 days ago
+                                        </div>
+                                        <div class="category-tag text-xs text-black md:text-sm bg-red-400">
+                                            Critical</div>
+                                    </div>
+                                    <div class="text-xs md:text-sm flex items-center"
+                                        style="color: var(--theme-accent)">
+                                        <i class="fas fa-user mr-1"></i> Reported by: Yash Kumar
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Issue 1 - Road Infrastructure -->
+                        <div class="issue-card glass-card p-4 md:p-6">
+                            <div class="flex flex-col md:flex-row justify-between items-start pt-4">
+                                <div class="w-full">
+                                    <h3 class="text-lg md:text-xl font-bold mb-2"
+                                        style="color: var(--theme-primary-dark)">Street Lights not working</h3>
+                                    <p class="mb-4 text-sm md:text-base" style="color: var(--theme-accent)">
+                                        Street Lights not working at Andheri Bazar causing safety concerns.
+                                        Urgent BMC attention required.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2 mb-4">
+                                        <div class="category-tag text-xs md:text-sm"
+                                            style="color: var(--theme-primary-dark)">
+                                            Elctricity</div>
+                                        <div class="text-xs md:text-sm flex items-center"
+                                            style="color: var(--theme-accent)">
+                                            <i class="fas fa-map-marker-alt mr-1"></i> Andheri Bazar, Mumbai,
+                                            Maharashtra
+                                        </div>
+                                        <div class="mr-5 text-xs md:text-sm flex items-center"
+                                            style="color: var(--theme-accent)">
+                                            <i class="far fa-clock mr-4"></i> 5 days ago
+                                        </div>
+                                        <div class="category-tag text-xs text-black md:text-sm bg-red-400">
+                                            Critical</div>
+                                    </div>
+                                    <div class="text-xs md:text-sm flex items-center"
+                                        style="color: var(--theme-accent)">
+                                        <i class="fas fa-user mr-1"></i> Reported by: Rajesh Kumar
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-8 flex justify-center">
+                            <div class="pagination-glass inline-flex rounded-lg overflow-hidden">
+                                <a href="/explore-issue">
+                                    <button class="px-3 py-2 border-r-2 text-sm md:text-base"
+                                        style="color: var(--theme-accent); border-color: rgba(255, 153, 51, 0.3)">Browse
+                                        More...</button>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+
+    <!-- User Reviews Section -->
+    <section class="py-16 px-6 md:px-12" style="background: var(--theme-background);">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl md:text-3xl font-bold mb-4">What Our Users Say</h2>
+                <p class="text-base md:text-lg text-gray-600 max-w-2xl mx-auto">Hear from citizens across India who have
+                    used CivicConnect to make their communities better</p>
+            </div>
+
+            <div class="relative">
+                <div class="review-container">
+                    <div class="review-track" id="review-track">
+                        <!-- Review 1 -->
+                        <div class="review-card">
+                            <div class="flex items-center mb-4">
+                                <div
+                                    class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-orange-100 flex items-center justify-center mr-4">
+                                    <span class="text-lg md:text-xl font-bold"
+                                        style="color: var(--theme-primary)">RK</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-base md:text-lg">Rajesh Kumar</h4>
+                                    <p class="text-xs md:text-sm text-gray-500">Delhi</p>
+                                </div>
+                            </div>
+                            <div class="stars mb-3">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4 text-sm md:text-base">"Reported a major pothole on GT Road.
+                                Within 3 days, the PWD team fixed it completely. CivicConnect made the process so easy
+                                with
+                                regular updates!"</p>
+                            <div class="text-xs md:text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2"></i> Issue Resolved: Pothole on GT Road
+                            </div>
+                        </div>
+
+                        <!-- Review 2 -->
+                        <div class="review-card">
+                            <div class="flex items-center mb-4">
+                                <div
+                                    class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-green-100 flex items-center justify-center mr-4">
+                                    <span class="text-lg md:text-xl font-bold"
+                                        style="color: var(--theme-primary-dark)">PS</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-base md:text-lg">Priya Sharma</h4>
+                                    <p class="text-xs md:text-sm text-gray-500">Mumbai</p>
+                                </div>
+                            </div>
+                            <div class="stars mb-3">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4 text-sm md:text-base">"The broken streetlight near our park was
+                                fixed within a week of reporting on CivicConnect. Now our evening walks are safe again.
+                                Thank you!"</p>
+                            <div class="text-xs md:text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2"></i> Issue Resolved: Streetlight repair
+                            </div>
+                        </div>
+
+                        <!-- Review 3 -->
+                        <div class="review-card">
+                            <div class="flex items-center mb-4">
+                                <div
+                                    class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-blue-100 flex items-center justify-center mr-4">
+                                    <span class="text-lg md:text-xl font-bold"
+                                        style="color: var(--theme-accent)">AS</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-base md:text-lg">Amit Singh</h4>
+                                    <p class="text-xs md:text-sm text-gray-500">Bangalore</p>
+                                </div>
+                            </div>
+                            <div class="stars mb-3">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4 text-sm md:text-base">"The garbage issue at our local bus stop
+                                was resolved quickly after I reported it on CivicConnect. The municipal corporation
+                                responded within 2 days."</p>
+                            <div class="text-xs md:text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2"></i> Issue Resolved: Waste management
+                            </div>
+                        </div>
+
+                        <!-- Review 4 -->
+                        <div class="review-card">
+                            <div class="flex items-center mb-4">
+                                <div
+                                    class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-yellow-100 flex items-center justify-center mr-4">
+                                    <span class="text-lg md:text-xl font-bold"
+                                        style="color: var(--theme-primary)">SD</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-base md:text-lg">Sunita Devi</h4>
+                                    <p class="text-xs md:text-sm text-gray-500">Chennai</p>
+                                </div>
+                            </div>
+                            <div class="stars mb-3">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4 text-sm md:text-base">"Our playground equipment was repaired
+                                after I reported the issue. It took some time, but the corporation eventually fixed
+                                everything properly."</p>
+                            <div class="text-xs md:text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2"></i> Issue Resolved: Playground maintenance
+                            </div>
+                        </div>
+
+                        <!-- Review 5 -->
+                        <div class="review-card">
+                            <div class="flex items-center mb-4">
+                                <div
+                                    class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-purple-100 flex items-center justify-center mr-4">
+                                    <span class="text-lg md:text-xl font-bold"
+                                        style="color: var(--theme-primary-dark)">VK</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-base md:text-lg">Vikram K.</h4>
+                                    <p class="text-xs md:text-sm text-gray-500">Hyderabad</p>
+                                </div>
+                            </div>
+                            <div class="stars mb-3">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4 text-sm md:text-base">"Reported water logging in our area
+                                during monsoon. The municipal corporation cleared the drainage within a week.
+                                CivicConnect
+                                is making a difference!"</p>
+                            <div class="text-xs md:text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2"></i> Issue Resolved: Drainage cleaning
+                            </div>
+                        </div>
+
+                        <!-- Review 6 -->
+                        <div class="review-card">
+                            <div class="flex items-center mb-4">
+                                <div
+                                    class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-pink-100 flex items-center justify-center mr-4">
+                                    <span class="text-lg md:text-xl font-bold"
+                                        style="color: var(--theme-accent)">NM</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-base md:text-lg">Neha M.</h4>
+                                    <p class="text-xs md:text-sm text-gray-500">Kolkata</p>
+                                </div>
+                            </div>
+                            <div class="stars mb-3">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4 text-sm md:text-base">"The illegal parking issue in our
+                                neighborhood was resolved thanks to CivicConnect. The traffic police now regularly
+                                patrol
+                                our area. Great platform!"</p>
+                            <div class="text-xs md:text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2"></i> Issue Resolved: Illegal parking
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="review-nav absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-5"
+                    id="prev-review">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="review-nav absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-5"
+                    id="next-review">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+
+                <div class="review-indicators" id="review-indicators">
+                    <div class="review-indicator active" data-index="0"></div>
+                    <div class="review-indicator" data-index="1"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <%-  include('partials/footer.ejs')-%>
+
+    <!-- Floating Action Button -->
+     <%-  include('partials/chatbot.ejs')-%>
+
+    <script>
+        // Smooth count animation
+        function animateValue(el, start, end, duration) {
+            let startTime = null;
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+
+                // Ease-out effect
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                el.textContent = Math.floor(start + (end - start) * eased);
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        // Initialize counters
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            counter.textContent = "0";
+
+            // Initial load animation (0 → target)
+            animateValue(counter, 0, target, 3000);
+
+            // After initial animation, keep updating
+            let currentValue = target;
+            let step = 1;
+
+            setTimeout(() => {
+                setInterval(() => {
+                    let newValue = currentValue + step;
+                    animateValue(counter, currentValue, newValue, 3000); // smooth +1
+                    currentValue = newValue;
+                    step += 2; // 1, 3, 5, 7 ...
+                }, step * 3000); // 1s, 3s, 5s, etc.
+            }, 3000); // wait until initial animation finishes
+        });
+
+        // Review Carousel Functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            const track = document.getElementById('review-track');
+            const items = document.querySelectorAll('.review-card');
+            const prevBtn = document.getElementById('prev-review');
+            const nextBtn = document.getElementById('next-review');
+            const indicators = document.querySelectorAll('.review-indicator');
+
+            let currentIndex = 0;
+            const itemsPerView = window.innerWidth < 768 ? 1 : 3;
+            const totalItems = items.length;
+            const totalSlides = Math.ceil(totalItems / itemsPerView);
+
+            // Update indicators based on screen size
+            function updateIndicators() {
+                const newItemsPerView = window.innerWidth < 768 ? 1 : 3;
+                const newTotalSlides = Math.ceil(totalItems / newItemsPerView);
+
+                // Clear existing indicators
+                document.getElementById('review-indicators').innerHTML = '';
+
+                // Create new indicators
+                for (let i = 0; i < newTotalSlides; i++) {
+                    const indicator = document.createElement('div');
+                    indicator.classList.add('review-indicator');
+                    if (i === 0) indicator.classList.add('active');
+                    indicator.setAttribute('data-index', i);
+                    indicator.addEventListener('click', () => goToSlide(i));
+                    document.getElementById('review-indicators').appendChild(indicator);
+                }
+
+                // Update current index if needed
+                if (currentIndex >= newTotalSlides) {
+                    currentIndex = newTotalSlides - 1;
+                }
+
+                updateCarousel();
+            }
+
+            // Update carousel position
+            function updateCarousel() {
+                const itemsPerView = window.innerWidth < 768 ? 1 : 3;
+                const slideWidth = (100 / itemsPerView);
+                track.style.transform = `translateX(-${currentIndex * slideWidth}%)`;
+
+                // Update indicators
+                document.querySelectorAll('.review-indicator').forEach((indicator, index) => {
+                    if (index === currentIndex) {
+                        indicator.classList.add('active');
+                    } else {
+                        indicator.classList.remove('active');
+                    }
+                });
+            }
+
+            // Go to specific slide
+            function goToSlide(index) {
+                const itemsPerView = window.innerWidth < 768 ? 1 : 3;
+                const totalSlides = Math.ceil(totalItems / itemsPerView);
+
+                if (index < 0) {
+                    currentIndex = totalSlides - 1;
+                } else if (index >= totalSlides) {
+                    currentIndex = 0;
+                } else {
+                    currentIndex = index;
+                }
+
+                updateCarousel();
+            }
+
+            // Next slide
+            nextBtn.addEventListener('click', () => {
+                goToSlide(currentIndex + 1);
+            });
+
+            // Previous slide
+            prevBtn.addEventListener('click', () => {
+                goToSlide(currentIndex - 1);
+            });
+
+            // Initialize
+            updateIndicators();
+
+            // Update on window resize
+            window.addEventListener('resize', updateIndicators);
+
+            // Auto slide every 5 seconds
+            setInterval(() => {
+                goToSlide(currentIndex + 1);
+            }, 5000);
+        });
+        // Mobile menu functionality
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const overlay = document.getElementById('overlay');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('open');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        overlay.addEventListener('click', () => {
+            mobileMenu.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+    </script>
+</body>
+
+</html>

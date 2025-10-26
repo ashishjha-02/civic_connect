@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicConnect - Complaint Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <%- include('partials/favicon.ejs') -%>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --saffron: #FF9933;
+      --white: #FFFFFF;
+      --green: #138808;
+      --navy-blue: #000080;
+      --light-blue: #E6F0FF;
+      --light-green: #E6FFE6;
+      --light-orange: #FFF0E6;
+      --transition: all 0.3s ease;
+      --card-radius: 15px;
+      --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      --hover-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--light-orange) 0%, var(--light-blue) 50%, var(--light-green) 100%);
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 280px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    /* Logo Styles */
+    .logo {
+      display: flex;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(255, 153, 51, 0.3);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .logo:hover {
+      transform: translateY(-2px);
+    }
+
+    .logo-icon {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon-inner {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      background: rgb(202, 199, 199);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo-icon-inner::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.4) 50%, transparent 60%);
+      animation: shine 3s infinite linear;
+    }
+
+    @keyframes shine {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .logo-icon i {
+      font-size: 20px;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      z-index: 2;
+    }
+
+    .logo-text {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--saffron) 0%, var(--green) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+
+    /* User Profile */
+    .user-profile {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .profile-pic-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 15px;
+    }
+
+    .profile-pic {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid transparent;
+      position: relative;
+      z-index: 2;
+    }
+
+    .profile-border {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      right: -6px;
+      bottom: -6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--saffron), var(--white), var(--green));
+      animation: rotate 3s linear infinite, glow 2s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+
+    @keyframes rotate {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes glow {
+      0% {
+        box-shadow: 0 0 10px var(--saffron), 0 0 20px var(--green);
+      }
+
+      100% {
+        box-shadow: 0 0 20px var(--saffron), 0 0 40px var(--green);
+      }
+    }
+
+    .user-name {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .user-role {
+      color: #666;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Navigation Links */
+    .nav-links {
+      list-style: none;
+      margin: 20px 0 30px;
+      flex-grow: 1;
+    }
+
+    .nav-links li {
+      margin-bottom: 10px;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      text-decoration: none;
+      color: #555;
+      border-radius: 8px;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: linear-gradient(90deg, rgba(255, 153, 51, 0.1) 33%, rgba(255, 255, 255, 0.1) 33% 66%, rgba(19, 136, 8, 0.1) 66%);
+      color: #000;
+      font-weight: 500;
+    }
+
+    .nav-links a i {
+      margin-right: 10px;
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 25px;
+      background: linear-gradient(to right, #ff3333, #ff6666);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      margin-top: auto;
+      box-shadow: 0 4px 10px rgba(255, 51, 51, 0.2);
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(255, 51, 51, 0.3);
+    }
+
+    .logout-btn i {
+      margin-right: 8px;
+    }
+
+    /* Main Content Styles */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 30px;
+      transition: margin-left 0.3s ease;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(255, 153, 51, 0.3);
+    }
+
+    .back-home {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--saffron);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .back-home:hover {
+      color: var(--green);
+      transform: translateX(-5px);
+    }
+
+    .back-home i {
+      margin-right: 8px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--saffron), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--card-radius);
+      padding: 25px;
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
+      margin-bottom: 25px;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid rgba(255, 153, 51, 0.2);
+    }
+
+    .card-header i {
+      font-size: 24px;
+      margin-right: 12px;
+      color: var(--saffron);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: var(--transition);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--saffron);
+      box-shadow: 0 0 5px rgba(255, 153, 51, 0.3);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .location-container {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .location-input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .location-btn {
+      padding: 12px 20px;
+      background: linear-gradient(to right, var(--saffron), var(--green));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .location-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .location-btn:disabled {
+      background: #6c757d;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .coords-display {
+      font-size: 12px;
+      color: #666;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .form-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 25px;
+      background: linear-gradient(to right, var(--saffron), var(--green));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 10px;
+    }
+
+    .form-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .form-btn i {
+      margin-right: 8px;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 2000;
+    }
+
+    .toast {
+      padding: 15px 20px;
+      background: linear-gradient(to right, var(--saffron), var(--green));
+      color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      margin-bottom: 10px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .toast.error {
+      background: linear-gradient(to right, #ff3333, #ff6666);
+    }
+
+    /* Mobile Menu Toggle */
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--saffron);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      transition: var(--transition);
+    }
+
+    .menu-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 1200px) {
+      .main-content {
+        padding: 25px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .main-content {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 280px;
+        box-shadow: 5px 0 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .sidebar.active {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding-top: 70px;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .page-title {
+        text-align: center;
+        width: 100%;
+      }
+
+      .location-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .location-btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 576px) {
+
+      input,
+      select,
+      textarea {
+        font-size: 14px;
+      }
+
+      .card {
+        padding: 15px;
+      }
+
+      .card-title {
+        font-size: 16px;
+      }
+
+      .form-btn,
+      .location-btn {
+        padding: 10px 15px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .sidebar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Mobile Menu Toggle -->
+  <div class="menu-toggle" id="menuToggle" aria-label="Toggle Sidebar">
+    <i class="fas fa-bars"></i>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
+
+  <div class="container">
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+      <%- include('partials/user-dashboard-logo.ejs') -%>
+      <div class="user-profile">
+        <div class="profile-pic-container">
+          <div class="profile-border"></div>
+          <img
+            src="https://static.vecteezy.com/system/resources/previews/036/594/092/non_2x/man-empty-avatar-photo-placeholder-for-social-networks-resumes-forums-and-dating-sites-male-and-female-no-photo-images-for-unfilled-user-profile-free-vector.jpg"
+            alt="Profile Picture" class="profile-pic">
+        </div>
+        <h2 class="user-name"><%= user.fullName %></h2>
+        <p class="user-role">Active Citizen</p>
+      </div>
+
+      <%- include('partials/user-dashboard-navbar') -%>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header">
+        <a href="/user-dashboard" class="back-home">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <h1 class="page-title">Complaint Portal</h1>
+      </div>
+
+      <!-- Registration / OTP -->
+      <div class="card" id="registration-section">
+        <div class="card-header">
+          <i class="fas fa-user-plus"></i>
+          <h3 class="card-title">Step 1: Register</h3>
+        </div>
+        <div class="form-group">
+          <label for="reporterName">Full Name</label>
+          <input type="text" id="reporterName" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+          <label for="reporterPhone">Phone Number</label>
+          <input type="text" id="reporterPhone" placeholder="Enter 10-digit phone number" maxlength="10" required>
+        </div>
+        <button class="form-btn" onclick="sendOTP()">
+          <i class="fas fa-paper-plane"></i> Send OTP
+        </button>
+      </div>
+
+      <div class="card hidden" id="otp-section">
+        <div class="card-header">
+          <i class="fas fa-key"></i>
+          <h3 class="card-title">Step 2: Verify OTP</h3>
+        </div>
+        <div class="form-group">
+          <label for="otpInput">Enter OTP</label>
+          <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6">
+        </div>
+        <button class="form-btn" onclick="verifyOTP()">
+          <i class="fas fa-check"></i> Verify OTP
+        </button>
+      </div>
+
+      <!-- Complaint Form -->
+      <div class="card hidden" id="complaint-section">
+        <div class="card-header">
+          <i class="fas fa-exclamation-triangle"></i>
+          <h3 class="card-title">Step 3: Submit Complaint</h3>
+        </div>
+        <div class="form-group">
+          <label for="issueTitle">Issue Title</label>
+          <input type="text" id="issueTitle" placeholder="Enter issue title">
+        </div>
+        <div class="form-group">
+          <label for="issueCategory">Issue Category</label>
+          <select id="issueCategory">
+            <option>Pothole</option>
+            <option>Road Damage</option>
+            <option>Bridge Damage</option>
+            <option>Water Leakage</option>
+            <option>Pipeline Burst</option>
+            <option>Contaminated Water</option>
+            <option>Streetlight</option>
+            <option>Traffic Signal</option>
+            <option>Power Outage</option>
+            <option>Garbage</option>
+            <option>Sewage</option>
+            <option>Overflowing Trash Bin</option>
+            <option>Air Pollution</option>
+            <option>Water Pollution</option>
+            <option>Noise Pollution</option>
+            <option>Deforestation</option>
+            <option>Wildlife Disturbance</option>
+            <option>Illegal Dumping</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="location">Location</label>
+          <div class="location-container">
+            <input type="text" id="location" class="location-input" placeholder="Enter street address or Lat,Lng">
+            <button type="button" id="getLocationBtn" class="location-btn" onclick="getCurrentLocation()">
+              <i class="fas fa-map-marker-alt"></i> Get Location
+            </button>
+            <button type="button" id="geocodeBtn" class="location-btn" onclick="geocodeAddress()">
+              <i class="fas fa-globe"></i> Convert Address
+            </button>
+          </div>
+          <div id="coordsDisplay" class="coords-display hidden">
+            <i class="fas fa-map-pin"></i> Coordinates: Not set
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Describe the issue in detail"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="issueImages">Upload Images</label>
+          <input type="file" id="issueImages" name="issueImages" accept="image/*" multiple>
+        </div>
+        <div class="form-group">
+          <label for="issueImagesCamera">Capture Images</label>
+          <input type="file" id="issueImagesCamera" name="issueImagesCamera" accept="image/*" multiple
+            capture="environment">
+        </div>
+        <div class="form-group">
+          <label for="issueVideos">Upload Videos</label>
+          <input type="file" id="issueVideos" name="issueVideos" accept="video/*" multiple>
+        </div>
+        <div class="form-group">
+          <label for="issueVideosCamera">Record Videos</label>
+          <input type="file" id="issueVideosCamera" name="issueVideosCamera" accept="video/*" multiple
+            capture="camcorder">
+        </div>
+        <div class="form-group">
+          <label for="issueAudio">Upload or Record Audio</label>
+          <input type="file" id="issueAudio" name="issueAudio" accept="audio/*" multiple capture="microphone">
+          <div class="audio-controls">
+            <button class="form-btn" onclick="startRecording()">
+              <i class="fas fa-microphone"></i> Record Audio
+            </button>
+            <button class="form-btn" onclick="stopRecording()">
+              <i class="fas fa-stop"></i> Stop Recording
+            </button>
+          </div>
+          <audio id="audioPlayback" controls style="margin-top: 10px;"></audio>
+        </div>
+        <button class="form-btn" onclick="submitComplaint()">
+          <i class="fas fa-paper-plane"></i> Submit Complaint
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let userId = null;
+    let mediaRecorder;
+    let audioChunks = [];
+
+    // Mobile Menu Toggle Functionality
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+
+    menuToggle.addEventListener('click', function () {
+      sidebar.classList.toggle('active');
+    });
+
+    document.addEventListener('click', function (event) {
+      if (window.innerWidth <= 768 &&
+        !sidebar.contains(event.target) &&
+        !menuToggle.contains(event.target) &&
+        sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
+      }
+    });
+
+    // Toast Notification Function
+    function showToast(message, type = 'success') {
+      const toastContainer = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.style.opacity = '1', 10);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Geolocation
+    function getCurrentLocation() {
+      const btn = document.getElementById('getLocationBtn');
+      const coordsDisplay = document.getElementById('coordsDisplay');
+
+      if (!navigator.geolocation) {
+        showToast('Geolocation not supported', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting Location...';
+      coordsDisplay.classList.add('hidden');
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const locInput = document.getElementById('location');
+          const existing = locInput.value.trim();
+          locInput.value = existing ? `${existing} (Lat:${lat},Lng:${lng})` : `Lat:${lat},Lng:${lng}`;
+          coordsDisplay.innerHTML = `<i class="fas fa-map-pin"></i> Coordinates: ${lat}, ${lng}`;
+          coordsDisplay.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-map-marker-alt"></i> Location Updated';
+          showToast('Location retrieved successfully');
+          setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-map-marker-alt"></i> Get Location';
+          }, 2000);
+        },
+        err => {
+          showToast('Error getting location: ' + err.message, 'error');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-map-marker-alt"></i> Get Location';
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    // Address to Lat/Lng Conversion
+    async function geocodeAddress() {
+      const btn = document.getElementById('geocodeBtn');
+      const locInput = document.getElementById('location');
+      const coordsDisplay = document.getElementById('coordsDisplay');
+      const address = locInput.value.trim();
+
+      if (!address) {
+        showToast('Please enter a street address or location', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+      coordsDisplay.classList.add('hidden');
+
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
+        const data = await response.json();
+
+        if (data.length > 0) {
+          const lat = parseFloat(data[0].lat).toFixed(6);
+          const lng = parseFloat(data[0].lon).toFixed(6);
+          const existing = locInput.value.trim();
+          locInput.value = existing ? `${existing} (Lat:${lat},Lng:${lng})` : `Lat:${lat},Lng:${lng}`;
+          coordsDisplay.innerHTML = `<i class="fas fa-map-pin"></i> Coordinates: ${lat}, ${lng}`;
+          coordsDisplay.classList.remove('hidden');
+          btn.innerHTML = '<i class="fas fa-globe"></i> Converted';
+          showToast('Address converted successfully');
+          setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-globe"></i> Convert Address';
+          }, 2000);
+        } else {
+          showToast('No coordinates found for this address', 'error');
+          btn.innerHTML = '<i class="fas fa-globe"></i> Convert Address';
+        }
+      } catch (err) {
+        showToast('Error converting address: ' + err.message, 'error');
+        btn.innerHTML = '<i class="fas fa-globe"></i> Convert Address';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // OTP
+    async function sendOTP() {
+      const reporterName = document.getElementById("reporterName").value;
+      const reporterPhone = document.getElementById("reporterPhone").value;
+      if (!reporterName || !reporterPhone || reporterPhone.length !== 10) {
+        showToast('Please enter a valid name and 10-digit phone number', 'error');
+        return;
+      }
+      try {
+        const res = await fetch("/book-issue", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reporterName, reporterPhone })
+        });
+        const data = await res.json();
+        if (data.requiresOTP) {
+          userId = data.userId;
+          showToast(`OTP sent: ${data.otp}`);
+          document.getElementById("registration-section").classList.add("hidden");
+          document.getElementById("otp-section").classList.remove("hidden");
+        } else {
+          showToast(data.message || 'Error sending OTP', 'error');
+        }
+      } catch (err) {
+        showToast('Error sending OTP: ' + err.message, 'error');
+      }
+    }
+
+    async function verifyOTP() {
+      const otp = document.getElementById("otpInput").value;
+      const reporterPhone = document.getElementById("reporterPhone").value;
+      if (!otp || otp.length !== 6) {
+        showToast('Please enter a valid 6-digit OTP', 'error');
+        return;
+      }
+      try {
+        const res = await fetch("/issue-verify-otp", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ otp, userType: userId ? 'registered' : 'guest', userId, reporterPhone })
+        });
+        const data = await res.json();
+        if (data.verified) {
+          showToast('OTP Verified!');
+          document.getElementById("otp-section").classList.add("hidden");
+          document.getElementById("complaint-section").classList.remove("hidden");
+        } else {
+          showToast(data.message || 'Invalid OTP', 'error');
+        }
+      } catch (err) {
+        showToast('Error verifying OTP: ' + err.message, 'error');
+      }
+    }
+
+    // Audio Recording
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const audioUrl = URL.createObjectURL(audioBlob);
+          document.getElementById("audioPlayback").src = audioUrl;
+          const file = new File([audioBlob], `recording-${Date.now()}.webm`, { type: 'audio/webm' });
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          document.getElementById("issueAudio").files = dt.files;
+          showToast('Recording stopped and saved');
+        };
+        mediaRecorder.start();
+        showToast('Recording started');
+      } catch (err) {
+        showToast('Error accessing microphone: ' + err.message, 'error');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      } else {
+        showToast('No recording in progress', 'error');
+      }
+    }
+
+    // Submit Complaint
+    async function submitComplaint() {
+      const formData = new FormData();
+      const userType = userId ? 'registered' : 'guest';
+      formData.append("userType", userType);
+      formData.append("userId", userId);
+      formData.append("reporterPhone", document.getElementById("reporterPhone").value);
+      formData.append("issueTitle", document.getElementById("issueTitle").value);
+      formData.append("issueCategory", document.getElementById("issueCategory").value);
+      formData.append("location", document.getElementById("location").value);
+      formData.append("description", document.getElementById("description").value);
+
+      const locMatch = document.getElementById("location").value.match(/Lat:([\d.]+),Lng:([\d.]+)/);
+      if (locMatch) {
+        formData.append("latitude", locMatch[1]);
+        formData.append("longitude", locMatch[2]);
+      }
+
+      const imageInputs = ["issueImages", "issueImagesCamera"];
+      imageInputs.forEach(id => {
+        const files = document.getElementById(id).files;
+        for (let i = 0; i < files.length; i++) {
+          formData.append("issueImages", files[i]);
+        }
+      });
+
+      const videoInputs = ["issueVideos", "issueVideosCamera"];
+      videoInputs.forEach(id => {
+        const files = document.getElementById(id).files;
+        for (let i = 0; i < files.length; i++) {
+          formData.append("issueVideos", files[i]);
+        }
+      });
+
+      const audioFiles = document.getElementById("issueAudio").files;
+      for (let i = 0; i < audioFiles.length; i++) {
+        formData.append("issueAudio", audioFiles[i]);
+      }
+
+      try {
+        const res = await fetch("/submit-complaint", { method: 'POST', body: formData });
+        const data = await res.json();
+        showToast(data.message || 'Complaint submitted successfully');
+      } catch (err) {
+        showToast('Error submitting complaint: ' + err.message, 'error');
+      }
+    }
+
+    // Sidebar Animation and Resize Handling
+    document.addEventListener('DOMContentLoaded', function () {
+      const profileBorder = document.querySelector('.profile-border');
+      setInterval(() => {
+        profileBorder.style.animation = 'none';
+        setTimeout(() => {
+          profileBorder.style.animation = 'rotate 3s linear infinite, glow 2s ease-in-out infinite alternate';
+        }, 10);
+      }, 6000);
+
+      function handleResize() {
+        if (window.innerWidth > 768) {
+          sidebar.classList.remove('active');
+        }
+      }
+
+      window.addEventListener('resize', handleResize);
+    });
+  </script>
+</body>
+
+</html>

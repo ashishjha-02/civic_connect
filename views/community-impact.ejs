@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicConnect - Community Impact</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <%- include('partials/favicon.ejs') -%>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+            :root {
+                --soft-coral: #ff8800;
+                /* Soft pastel coral */
+                --soft-mint: #00ff6e;
+                /* Soft pastel mint green */
+                --soft-lavender: #ffffff;
+                /* Soft pastel lavender */
+                --soft-cream: #000000;
+                /* Soft pastel cream */
+                --light-orange: #FFF0E6;
+                --light-blue: #E6F0FF;
+                --light-green: #E6FFE6;
+                --theme-accent: #333;
+                --theme-success: #138808;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Poppins', sans-serif;
+                background: linear-gradient(135deg, var(--light-orange), var(--light-blue), var(--light-green));
+                background-size: 300% 300%;
+                animation: gradientShift 12s ease infinite;
+                min-height: 100vh;
+                color: var(--theme-accent);
+            }
+
+            @keyframes gradientShift {
+                0% {
+                    background-position: 0% 50%;
+                }
+
+                50% {
+                    background-position: 100% 50%;
+                }
+
+                100% {
+                    background-position: 0% 50%;
+                }
+            }
+
+            .glass-nav {
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                box-shadow: 0 4px 20px rgba(255, 153, 51, 0.2);
+                border-bottom: 3px solid var(--soft-coral);
+                position: fixed;
+                top: 0;
+                width: 100%;
+                z-index: 50;
+                padding: 1rem 1.5rem;
+            }
+
+            .glass-card {
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(15px);
+                -webkit-backdrop-filter: blur(15px);
+                border-radius: 20px;
+                border: 2px solid var(--soft-coral);
+                box-shadow: 0 8px 32px rgba(255, 107, 53, 0.25);
+                margin: 6rem auto 2rem;
+                max-width: 90%;
+                width: 1000px;
+                padding: 2.5rem;
+                animation: slideIn 0.5s ease-out;
+            }
+
+            .glass-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(90deg, var(--soft-coral) 33%, #FFFFFF 33% 66%, var(--soft-mint) 66%);
+                border-radius: 18px 18px 0 0;
+            }
+
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, var(--soft-coral), var(--soft-lavender));
+                color: var(--theme-accent);
+                border: none;
+                box-shadow: 0 4px 15px rgba(255, 153, 51, 0.3);
+                padding: 1rem 2rem;
+                border-radius: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-align: center;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.75rem;
+                font-size: 1rem;
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(255, 153, 51, 0.4);
+            }
+
+            .btn-glass {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 2px solid var(--soft-coral);
+                padding: 0.75rem 1.5rem;
+                border-radius: 12px;
+                font-weight: 600;
+                color: var(--theme-accent);
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-align: center;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                font-size: 0.875rem;
+            }
+
+            .btn-glass:hover {
+                background: rgba(255, 255, 255, 0.95);
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(255, 153, 51, 0.3);
+                border-color: var(--soft-mint);
+            }
+
+            h1 {
+                color: var(--soft-coral);
+                font-weight: 700;
+                font-size: 2.5rem;
+                margin-bottom: 2rem;
+                text-align: center;
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            }
+
+            h2 {
+                color: var(--soft-mint);
+                font-weight: 600;
+                font-size: 1.75rem;
+                margin-bottom: 1.5rem;
+            }
+
+            p {
+                color: var(--theme-accent);
+                font-size: 1rem;
+                line-height: 1.6;
+                margin-bottom: 1rem;
+            }
+
+            .hero-section {
+                text-align: center;
+                padding: 2rem 0;
+                background: rgba(255, 255, 255, 0.8);
+                border-radius: 20px;
+                margin-bottom: 2rem;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .stat-card {
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: 12px;
+                padding: 1.5rem;
+                text-align: center;
+                border: 2px solid var(--soft-coral);
+                transition: transform 0.3s ease;
+            }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(255, 153, 51, 0.3);
+            }
+
+            .stat-number {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--soft-mint);
+                margin-bottom: 0.5rem;
+            }
+
+            .stat-label {
+                font-size: 0.875rem;
+                color: var(--theme-accent);
+            }
+
+            .testimonial-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .testimonial-card {
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: 12px;
+                padding: 1.5rem;
+                border: 2px solid var(--soft-coral);
+                transition: transform 0.3s ease;
+            }
+
+            .testimonial-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(255, 153, 51, 0.3);
+            }
+
+            .testimonial-text {
+                font-style: italic;
+                color: var(--theme-accent);
+                margin-bottom: 1rem;
+            }
+
+            .testimonial-author {
+                font-weight: 600;
+                color: var(--soft-coral);
+                font-size: 0.875rem;
+            }
+
+            .initiative-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .initiative-card {
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: 12px;
+                padding: 1.5rem;
+                border: 2px solid var(--soft-coral);
+                transition: transform 0.3s ease;
+            }
+
+            .initiative-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(255, 153, 51, 0.3);
+            }
+
+            .initiative-card img {
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+                border-radius: 8px;
+                margin-bottom: 1rem;
+            }
+
+            .mobile-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                max-width: 320px;
+                height: 100vh;
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(15px);
+                -webkit-backdrop-filter: blur(15px);
+                z-index: 100;
+                padding: 5rem 1.875rem 1.875rem;
+                transition: right 0.3s ease;
+                box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
+            }
+
+            .mobile-menu.open {
+                right: 0;
+            }
+
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 99;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+
+            .overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            /* Responsive Styles */
+            @media (max-width: 1024px) {
+                .glass-card {
+                    width: 90%;
+                    padding: 2rem;
+                    margin: 5.5rem auto 1.5rem;
+                }
+
+                .stats-grid,
+                .testimonial-grid,
+                .initiative-grid {
+                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                }
+
+                .btn-primary,
+                .btn-glass {
+                    padding: 0.875rem 1.5rem;
+                    font-size: 0.9375rem;
+                }
+            }
+
+            @media (max-width: 768px) {
+                .glass-nav {
+                    padding: 0.75rem 1rem;
+                }
+
+                .glass-card {
+                    margin: 5rem 1rem 1rem;
+                    padding: 1.5rem;
+                }
+
+                .stats-grid,
+                .testimonial-grid,
+                .initiative-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .stat-card,
+                .testimonial-card,
+                .initiative-card {
+                    padding: 1.25rem;
+                }
+
+                .btn-primary,
+                .btn-glass {
+                    padding: 0.75rem;
+                    font-size: 0.875rem;
+                }
+
+                h1 {
+                    font-size: 2rem;
+                }
+
+                h2 {
+                    font-size: 1.5rem;
+                }
+
+                .stat-number {
+                    font-size: 1.75rem;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .glass-card {
+                    margin: 4.5rem 0.75rem 0.75rem;
+                    padding: 1.25rem;
+                }
+
+                h1 {
+                    font-size: 1.75rem;
+                    margin-bottom: 1.5rem;
+                }
+
+                h2 {
+                    font-size: 1.25rem;
+                    margin-bottom: 1rem;
+                }
+
+                .btn-primary,
+                .btn-glass {
+                    font-size: 0.8125rem;
+                    padding: 0.625rem;
+                }
+
+                .stat-card,
+                .testimonial-card,
+                .initiative-card {
+                    padding: 1rem;
+                }
+
+                .stat-number {
+                    font-size: 1.5rem;
+                }
+
+                .initiative-card img {
+                    height: 120px;
+                }
+            }
+
+            @media (max-width: 360px) {
+                .mobile-menu {
+                    width: 90%;
+                    padding: 4.5rem 1rem;
+                }
+
+                .glass-card {
+                    margin: 4rem 0.5rem 0.5rem;
+                    padding: 1rem;
+                }
+
+                .btn-primary,
+                .btn-glass {
+                    font-size: 0.75rem;
+                    padding: 0.5rem;
+                }
+
+                h1 {
+                    font-size: 1.5rem;
+                }
+
+                h2 {
+                    font-size: 1.125rem;
+                }
+
+                .stat-number {
+                    font-size: 1.25rem;
+                }
+
+                .initiative-card img {
+                    height: 100px;
+                }
+            }
+        </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="glass-nav py-4 px-6 md:px-12">
+        <div class="flex justify-between items-center">
+            <!-- Logo -->
+            <%- include('partials/logo.ejs') -%>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="/" class="font-medium hover:underline">Home</a>
+                    <a href="/report-issue" class="font-medium hover:text-orange-500 transition-colors"
+                >Report Issue</a>
+                    <a href="/community-impact" class="font-medium hover:text-orange-500 transition-colors" style="color: var(--soft-coral)">Community
+                        Impact</a>
+                    <a href="/contactus" class="font-medium hover:text-orange-500 transition-colors">Contact Us</a>
+                </div>
+
+                <!-- Desktop Auth Buttons -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="/login"
+                        class="btn-primary px-4 py-2 rounded-lg font-medium transition-all text-center inline-block">
+                        Log In
+                    </a>
+                    <a href="/register"
+                        class="btn-glass px-4 py-2 rounded-lg font-medium transition-all text-center text-sm inline-block"
+                        style="color: var(--theme-accent); border: 2px solid var(--soft-coral);">
+                        Sign Up
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden" style="color: var(--soft-coral)" id="mobile-menu-button">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+        </div>
+    </nav>
+    <%- include('partials/translate.ejs') -%>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobile-menu">
+            <div class="flex flex-col space-y-6">
+                <a href="/" class="font-medium text-lg">Home</a>
+                <a href="/report-issue" class="font-medium text-lg" style="color: var(--soft-coral)">Report Issue</a>
+                <a href="/community-impact" class="font-medium text-lg">Community Impact</a>
+                <a href="/contactus" class="font-medium text-lg">Contact Us</a>
+                <div class="pt-6 border-t border-gray-200 mt-6">
+                    <a href="/login"
+                        class="btn-primary w-full px-4 py-3 rounded-lg font-medium transition-all mb-4 text-center inline-block">
+                        Log In
+                    </a>
+                    <a href="/register"
+                        class="btn-glass w-full px-4 py-3 rounded-lg font-medium transition-all text-center inline-block"
+                        style="color: var(--theme-accent); border: 2px solid var(--soft-coral);">
+                        Sign Up
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="overlay" id="overlay"></div>
+
+        <!-- Community Impact Content -->
+        <div class="glass-card">
+            <div class="hero-section">
+                <h1>Our Community Impact</h1>
+                <p>Join CivicConnect to make a difference in your community. Together, we address local issues and build
+                    a stronger, more connected society.</p>
+                <a href="/report-issue" class="btn-primary mt-4">Report an Issue <i
+                        class="fas fa-exclamation-triangle"></i></a>
+            </div>
+
+            <h2>Our Achievements</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number text-orange-500">1,234</div>
+                    <div class="stat-label">Issues Reported</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number text-orange-500">987</div>
+                    <div class="stat-label">Issues Resolved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number text-orange-500">456</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number text-orange-500">50+</div>
+                    <div class="stat-label">Communities Engaged</div>
+                </div>
+            </div>
+
+            <h2>What Our Users Say</h2>
+            <div class="testimonial-grid">
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"CivicConnect helped us fix a major pothole issue in our neighborhood
+                        within days!"</p>
+                    <p class="testimonial-author">— Priya S., Resident</p>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"The platform is easy to use, and I love seeing the impact we’re making
+                        together."</p>
+                    <p class="testimonial-author">— Arjun M., Community Leader</p>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"Reporting issues has never been this simple. Thank you, CivicConnect!"
+                    </p>
+                    <p class="testimonial-author">— Ananya R., Citizen</p>
+                </div>
+            </div>
+
+            <h2>Community Initiatives</h2>
+            <div class="initiative-grid">
+                <div class="initiative-card">
+                    <img src="https://via.placeholder.com/300x150?text=Clean+Streets" alt="Clean Streets Initiative">
+                    <h3>Clean Streets Campaign</h3>
+                    <p>Organizing community clean-up drives to keep our streets free of litter and promote recycling.
+                    </p>
+                    <a href="/join-initiative/clean-streets" class="btn-glass">Join Now <i
+                            class="fas fa-plus-circle"></i></a>
+                </div>
+                <div class="initiative-card">
+                    <img src="https://via.placeholder.com/300x150?text=Green+City" alt="Green City Project">
+                    <h3>Green City Project</h3>
+                    <p>Planting trees and creating green spaces to combat pollution and enhance urban living.</p>
+                    <a href="/join-initiative/green-city" class="btn-glass">Join Now <i
+                            class="fas fa-plus-circle"></i></a>
+                </div>
+                <div class="initiative-card">
+                    <img src="https://via.placeholder.com/300x150?text=Safe+Roads" alt="Safe Roads Program">
+                    <h3>Safe Roads Program</h3>
+                    <p>Advocating for better road safety measures and infrastructure improvements.</p>
+                    <a href="/join-initiative/safe-roads" class="btn-glass">Join Now <i
+                            class="fas fa-plus-circle"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <%- include('partials/footer.ejs') -%>
+            <%- include('partials/chatbot.ejs') -%>
+
+                <script>
+                    // Mobile menu functionality
+                    const mobileMenuButton = document.getElementById('mobile-menu-button');
+                    const mobileMenu = document.getElementById('mobile-menu');
+                    const overlay = document.getElementById('overlay');
+
+                    mobileMenuButton.addEventListener('click', () => {
+                        mobileMenu.classList.toggle('open');
+                        overlay.classList.toggle('active');
+                        document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : 'auto';
+                    });
+
+                    overlay.addEventListener('click', () => {
+                        mobileMenu.classList.remove('open');
+                        overlay.classList.remove('active');
+                        document.body.style.overflow = 'auto';
+                    });
+                </script>
+</body>
+
+</html>
